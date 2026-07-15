@@ -46,6 +46,13 @@ The server provides a unified interface for working with Wiki.js that can be use
 
 - List user groups
 
+### ✍️ Blogging Tools
+
+- Fetch versioned blog-writing prompts from Wiki.js
+- Create unpublished blog drafts under a dedicated drafts path
+- Generate draft slugs automatically from titles
+- Support custom draft descriptions and tags
+
 ### 🌐 Transports
 
 - **STDIO**: for editor integration (Cursor, VS Code)
@@ -89,6 +96,10 @@ WIKIJS_BASE_URL=http://localhost:3000
 
 # Wiki.js API token
 WIKIJS_TOKEN=your_wikijs_api_token_here
+
+# Optional blog workflow paths
+WIKIJS_BLOG_PROMPT_PATH=blogs/_prompt/versions
+WIKIJS_BLOG_DRAFTS_PATH=blogs/drafts
 ```
 
 4. **Edit the `.cursor/mcp.json` file** and replace `your_wikijs_api_token_here` with your real token
@@ -337,6 +348,27 @@ result = await mcp_client.call_tool("force_delete_page", {
 })
 ```
 
+### Blogging workflow:
+
+```python
+# List available blog prompt versions
+versions = await mcp_client.call_tool("get_blog_prompt", {})
+
+# Fetch a specific prompt template
+prompt = await mcp_client.call_tool("get_blog_prompt", {
+    "version": "v1"
+})
+
+# After writing content from the prompt guidance, save it as an unpublished draft
+draft = await mcp_client.call_tool("create_blog_draft", {
+    "title": "Building Better Wiki.js Documentation",
+    "content": "# Building Better Wiki.js Documentation\n\nDraft content...",
+    "slug": "building-better-wikijs-documentation",
+    "description": "A draft post about improving Wiki.js documentation workflows.",
+    "tags": ["blog", "draft", "wikijs"]
+})
+```
+
 ### User management:
 
 ```python
@@ -513,6 +545,8 @@ With limited GraphQL API permissions, the system:
 - **`force_delete_page`** - Enhanced deletion that works with unpublished pages
 - **`get_page_status`** - Check publication status of any page
 - **`publish_page`** - Publish unpublished pages programmatically
+- **`get_blog_prompt`** - Fetch versioned blog-writing prompts from Wiki.js
+- **`create_blog_draft`** - Create unpublished blog drafts for review
 
 #### 🔧 Improvements:
 
@@ -520,6 +554,7 @@ With limited GraphQL API permissions, the system:
 - Better error handling for page deletion operations
 - Comprehensive GraphQL mutation support for advanced page operations
 - **Restructured project**: Moved JavaScript files to `lib/` directory for better organization
+- Blog workflow paths can be configured with `WIKIJS_BLOG_PROMPT_PATH` and `WIKIJS_BLOG_DRAFTS_PATH`
 
 #### 🐛 Bug Fixes:
 
@@ -561,6 +596,13 @@ With limited GraphQL API permissions, the system:
 | **`force_delete_page`**        | **🆕 Force delete page (works with unpublished)** | `id: number`                                                                          |
 | **`get_page_status`**          | **🆕 Get page publication status**                | `id: number`                                                                          |
 | **`publish_page`**             | **🆕 Publish unpublished page**                   | `id: number`                                                                          |
+
+### ✍️ Blogging Tools
+
+| Tool Name             | Description                                      | Parameters                                                                                    |
+| --------------------- | ------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| `get_blog_prompt`     | Fetch a blog prompt version or list versions     | `version?: string`                                                                            |
+| `create_blog_draft`   | Create an unpublished blog draft under drafts    | `title: string, content: string, slug?: string, description?: string, tags?: string[]`        |
 
 ### 👥 User Tools
 
